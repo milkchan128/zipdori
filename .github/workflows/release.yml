@@ -1,0 +1,45 @@
+# Builds a draft release from a vX.Y.Z tag. Publishing the draft delivers the update to every user.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: npm ci
+      - run: node scripts/version.mjs check "${{ github.ref_name }}"
+      - run: npm run native
+      - run: npm run build
+      - run: cargo test --workspace --locked
+      - name: Installer
+        run: npx tauri build --config src-tauri/tauri.release.json
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+      - run: node scripts/collect-release.mjs
+      - name: Install, use the Explorer menu, remove
+        run: powershell -NoProfile -STA -ExecutionPolicy Bypass -File scripts/test-installer.ps1
+      - name: Store package
+        run: npm run msix
+      - uses: actions/upload-artifact@v7
+        with:
+          name: store-package
+          path: dist-store/*.msix
+      - name: Draft release
+        shell: bash
+        run: gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --generate-notes --title "집도리 ${GITHUB_REF_NAME#v}"
+        env:
+          GH_TOKEN: ${{ github.token }}

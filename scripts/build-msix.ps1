@@ -15,7 +15,7 @@ if ($LASTEXITCODE -ne 0) { throw 'build failed' }
 
 $out = Join-Path $root 'dist-store'
 $layout = Join-Path $out 'layout'
-if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+if (Test-Path $layout) { Remove-Item $layout -Recurse -Force }
 New-Item -ItemType Directory -Path "$layout\licenses" | Out-Null
 Copy-Item target\release\zipdori.exe, target\release\zipdori_menu.dll, vendor\7zip\7z.dll $layout
 Copy-Item vendor\7zip\License.txt "$layout\licenses\7-Zip.txt"

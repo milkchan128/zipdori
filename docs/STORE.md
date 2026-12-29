@@ -36,7 +36,7 @@
 | 개인정보 처리방침 | `https://github.com/milkchan128/zipdori/blob/main/PRIVACY.md` |
 | 연령 등급 | 설문에 사실대로 답변 |
 | 패키지 | `dist-store/`의 `.msix` |
-| 스토어 목록 | 한국어 설명, 화면 사진 1장 이상(4장 이상 권장) |
+| 스토어 목록 | 한국어 설명, 화면 사진 1장 이상(4장 이상 권장, 1366×768 이상 PNG). `npm run e2e -- dist-store/screenshots`로 만든 1640×1160 사진을 씁니다. `settings.png`에는 스토어판에 없는 자동 업데이트 항목이 있으니 빼세요 |
 | `runFullTrust` 사유 | 아래 문장 |
 
 > Zipdori is a desktop (Win32) file archiver. It needs runFullTrust to read and write the files and folders the user selects, load the 7-Zip engine, and add commands to the File Explorer context menu.

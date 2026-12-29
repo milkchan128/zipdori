@@ -92,7 +92,10 @@ class App {
   async shot(name) {
     if (!shots) return;
     await sleep(350);
-    const { result } = await this.send("Page.captureScreenshot", { format: "png" });
+    // Twice the size, because the Store needs at least 1366x768.
+    const [width, height] = await this.eval("[innerWidth, innerHeight]");
+    const clip = { x: 0, y: 0, width, height, scale: 2 };
+    const { result } = await this.send("Page.captureScreenshot", { format: "png", clip });
     fs.mkdirSync(shots, { recursive: true });
     fs.writeFileSync(path.join(shots, `${name}.png`), Buffer.from(result.data, "base64"));
   }

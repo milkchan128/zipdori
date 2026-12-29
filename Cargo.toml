@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/sevenzip", "src-tauri"]
+members = ["crates/*", "src-tauri"]
 
 [profile.release]
 opt-level = "s"

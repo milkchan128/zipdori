@@ -43,7 +43,7 @@ const ko = {
   locked: "암호로 잠긴 파일",
   openedCopy: "임시 사본을 열었어요. 고친 내용은 압축 파일에 저장되지 않아요.",
   runTitle: "이 파일을 실행할까요?",
-  runBody: "{name}은(는) 컴퓨터에서 실행되는 파일이에요. 믿을 수 있는 곳에서 받은 파일만 실행하세요.",
+  runBody: "{name} 파일은 컴퓨터에서 실행되는 프로그램이에요. 믿을 수 있는 곳에서 받은 파일만 실행하세요.",
   run: "실행하기",
 
   itemsToCompress: "{name} 압축하기",
@@ -81,7 +81,7 @@ const ko = {
   running: "진행 중",
 
   passwordTitle: "암호를 입력하세요",
-  passwordFor: "{name}은(는) 암호로 잠겨 있어요.",
+  passwordFor: "{name} 파일이 암호로 잠겨 있어요.",
   passwordWrong: "암호가 맞지 않아요. 다시 입력해 주세요.",
   unlock: "잠금 풀기",
   conflictTitle: "같은 이름의 파일이 있어요",

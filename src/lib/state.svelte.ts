@@ -19,7 +19,7 @@ export const succeeded = (s: JobStatus) => s.finished && s.items.every((i) => i.
 let nextToast = 0;
 export function toast(text: string, options: Partial<Omit<Toast, "id" | "text">> = {}) {
   const item = { id: ++nextToast, text, error: false, ...options };
-  app.toasts = [...app.toasts.slice(-2), item];
+  app.toasts = [...app.toasts.filter((x) => x.text !== text).slice(-2), item];
   setTimeout(() => dismiss(item.id), options.error || options.action ? 7000 : 4000);
 }
 export const dismiss = (id: number) => (app.toasts = app.toasts.filter((x) => x.id !== id));

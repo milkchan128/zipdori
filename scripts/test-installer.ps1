@@ -1,6 +1,8 @@
 ﻿# Installs, checks and removes the installer build for the whole PC, so run it as administrator. Refuses to touch an existing installation.
 param([string]$Setup = (Get-ChildItem (Join-Path (Split-Path -Parent $PSScriptRoot) 'release\*-setup.exe') | Select-Object -Last 1).FullName)
 $ErrorActionPreference = 'Stop'
+# PowerShell 7 (GitHub Actions) passes on its own module path, which hides the built-in commands.
+$env:PSModulePath = "$PSHOME\Modules"
 $cls = 'HKLM:\Software\Classes'
 $id = '{6B1F3C52-8E0D-4C57-9A41-2D7C5E90B3A6}'
 if (Test-Path -LiteralPath "$cls\CLSID\$id") { throw 'Zipdori is already installed. Remove it first.' }

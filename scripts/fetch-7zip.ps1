@@ -1,5 +1,7 @@
 # Downloads the pinned official 7-Zip build and places 7z.dll in vendor/7zip.
 $ErrorActionPreference = 'Stop'
+# PowerShell 7 (GitHub Actions) passes on its own module path, which hides the built-in commands.
+$env:PSModulePath = "$PSHOME\Modules"
 $version = '26.06'
 $sha256 = '6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f'
 $name = "7z$($version.Replace('.', ''))-x64.msi"

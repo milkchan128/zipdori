@@ -1,6 +1,8 @@
 # Builds the Microsoft Store package: dist-store\Zipdori_<version>_x64.msix (unsigned; the Store signs it).
 # Copy the values from Partner Center > Product identity into packaging\store.json first.
 $ErrorActionPreference = 'Stop'
+# PowerShell 7 (GitHub Actions) passes on its own module path, which hides the built-in commands.
+$env:PSModulePath = "$PSHOME\Modules"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 $utf8 = New-Object Text.UTF8Encoding $false

@@ -1,0 +1,16 @@
+[package]
+name = "sevenzip"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_LibraryLoader",
+] }
+windows-core = "0.61"
+
+[dev-dependencies]
+tempfile = "3"

@@ -75,6 +75,9 @@ fn password_errors_are_distinct() {
     assert!(matches!(korean, Err(Error::PasswordNotAscii)));
     let out = tmp.path().join("out");
     assert!(matches!(e.open(&zip, &with(None)).unwrap().extract(&out, &all(), Arc::default()), Err(Error::PasswordRequired)));
+    assert!(e.open(&zip, &with(None)).unwrap().needs_password());
+    assert!(!e.open(&zip, &with(Some("b"))).unwrap().check_password(Arc::default()).unwrap());
+    assert!(e.open(&zip, &with(Some("a"))).unwrap().check_password(Arc::default()).unwrap());
     let report = e.open(&zip, &with(Some("b"))).unwrap().extract(&out, &all(), Arc::default()).unwrap();
     assert!(report.errors.iter().any(|(_, k)| *k == ItemError::WrongPassword), "{report:?}");
     assert!(!out.join("집도리 샘플/안녕.txt").exists(), "failed files must not be left behind");

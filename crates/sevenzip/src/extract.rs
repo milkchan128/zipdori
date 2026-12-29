@@ -411,8 +411,36 @@ impl Archive {
         }
     }
 
+    pub fn has_password(&self) -> bool {
+        self.password.is_some()
+    }
+
+    pub fn set_password(&mut self, password: Option<String>) {
+        self.password = password;
+    }
+
+    /// Encrypted contents need a password that opening alone does not ask for.
+    pub fn needs_password(&self) -> bool {
+        self.password.is_none() && self.entries.iter().any(|e| e.encrypted)
+    }
+
+    /// Decrypts the smallest encrypted item in memory to see whether the password fits.
+    pub fn check_password(&self, progress: Arc<Progress>) -> Result<bool> {
+        let files = self.entries.iter().filter(|e| e.encrypted && !e.is_dir && e.size > 0);
+        let Some(e) = files.min_by_key(|e| e.size) else { return Ok(true) };
+        let options = ExtractOptions { indices: Some(vec![e.index]), ..Default::default() };
+        let report = self.run(Path::new(""), &options, true, progress)?;
+        Ok(!report.errors.iter().any(|(_, k)| *k == ItemError::WrongPassword))
+    }
+
     /// Extracts to `dest`. Damaged items are listed in the report while the rest still gets extracted.
     pub fn extract(&self, dest: &Path, options: &ExtractOptions, progress: Arc<Progress>) -> Result<Report> {
+        std::fs::create_dir_all(dest)?;
+        // Canonical form is a verbatim path, which also lifts the 260-character limit.
+        self.run(&dest.canonicalize()?, options, false, progress)
+    }
+
+    fn run(&self, dest: &Path, options: &ExtractOptions, test: bool, progress: Arc<Progress>) -> Result<Report> {
         let indices = options.indices.as_ref().map(|list| {
             let mut v = list.clone();
             v.sort_unstable();
@@ -425,16 +453,13 @@ impl Archive {
             None => (std::ptr::null(), u32::MAX),
         };
 
-        std::fs::create_dir_all(dest)?;
-        // Canonical form is a verbatim path, which also lifts the 260-character limit.
-        let dest = dest.canonicalize()?;
         let shared = Arc::new(Shared {
             state: Mutex::default(),
             asked: AtomicBool::new(false),
             error: IoSlot::default(),
         });
         let callback: IArchiveExtractCallback = ExtractCallback {
-            dest,
+            dest: dest.to_path_buf(),
             entries: self.entries.clone(),
             password: self.password.clone(),
             strip: options.strip,
@@ -444,7 +469,7 @@ impl Archive {
             shared: shared.clone(),
         }
         .into();
-        let hr = unsafe { self.raw.Extract(ptr, count, 0, callback.as_raw()) };
+        let hr = unsafe { self.raw.Extract(ptr, count, test as i32, callback.as_raw()) };
 
         let mut state = shared.state.lock().unwrap();
         // Anything still open was interrupted, so remove the partial file.

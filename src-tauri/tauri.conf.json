@@ -6,8 +6,8 @@
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
-    "beforeDevCommand": "npm run engine && npm run dev",
-    "beforeBuildCommand": "npm run engine && npm run build"
+    "beforeDevCommand": "npm run native && npm run dev",
+    "beforeBuildCommand": "npm run native && npm run build"
   },
   "app": {
     "windows": [],
@@ -28,7 +28,22 @@
       "../vendor/7zip/7z.dll": "7z.dll",
       "../vendor/7zip/License.txt": "licenses/7-Zip.txt",
       "../node_modules/pretendard/dist/LICENSE.txt": "licenses/Pretendard.txt",
-      "../LICENSE": "licenses/Zipdori.txt"
+      "../LICENSE": "licenses/Zipdori.txt",
+      "../target/release/zipdori_menu.dll": "zipdori_menu.dll"
+    },
+    "shortDescription": "집도리",
+    "copyright": "Copyright (c) 2026 mlkc-studio",
+    "license": "MIT",
+    "windows": {
+      "nsis": {
+        "installMode": "perMachine",
+        "languages": [
+          "Korean",
+          "English"
+        ],
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "installer.nsh"
+      }
     }
   },
   "plugins": {

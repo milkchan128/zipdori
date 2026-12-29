@@ -5,10 +5,12 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "engine": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fetch-7zip.ps1",
+    "native": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fetch-7zip.ps1 && cargo build --release -p zipdori-menu",
     "dev": "vite",
     "build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json",
+    "e2e": "tauri build --debug --no-bundle && cargo build -p sevenzip --example zd && node scripts/e2e.mjs",
+    "msix": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-msix.ps1",
     "tauri": "tauri"
   },
   "devDependencies": {

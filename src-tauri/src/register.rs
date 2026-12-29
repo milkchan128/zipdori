@@ -1,7 +1,8 @@
 //! File types and Explorer menu for the installer build. The Store build declares these in its manifest.
+//! Registered for the whole PC: Explorer on Windows 11 can ignore shell extensions registered for one user.
 use std::path::Path;
 use windows::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_IDLIST};
-use windows_registry::{Key, Result, CURRENT_USER};
+use windows_registry::{Key, Result, LOCAL_MACHINE};
 use zipdori_common::{is_korean, ARCHIVE_EXTENSIONS, EXE_NAME, MENU_CLSID, MENU_DLL};
 
 const PROG_ID: &str = "Zipdori.Archive";
@@ -13,13 +14,13 @@ fn clsid() -> String {
 }
 
 pub fn register(dir: &Path) -> Result<()> {
-    write(&CURRENT_USER.create("Software")?, dir)?;
+    write(&LOCAL_MACHINE.create("Software")?, dir)?;
     notify();
     Ok(())
 }
 
 pub fn unregister() -> Result<()> {
-    erase(&CURRENT_USER.create("Software")?);
+    erase(&LOCAL_MACHINE.create("Software")?);
     notify();
     Ok(())
 }
@@ -81,10 +82,11 @@ fn erase(root: &Key) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use windows_registry::CURRENT_USER;
 
     #[test]
     fn writes_and_erases_cleanly() {
-        // A private key stands in for HKCU\Software.
+        // A private key stands in for HKLM\Software.
         let name = format!(r"Software\zipdori-test-{}", std::process::id());
         let root = CURRENT_USER.create(&name).unwrap();
         root.create(r"Classes\.zip\OpenWithProgids").unwrap().set_string("Other.App", "").unwrap();

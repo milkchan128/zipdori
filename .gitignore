@@ -4,3 +4,5 @@ target/
 vendor/
 src-tauri/gen/
 *.log
+dist-store/
+release/

@@ -1,7 +1,9 @@
 //! Small Windows helpers.
 use std::path::{Path, PathBuf};
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND};
-use windows::Win32::System::Threading::{CreateMutexW, OpenMutexW, SYNCHRONIZATION_SYNCHRONIZE};
+use windows::Win32::System::Threading::CreateMutexW;
+#[cfg(not(feature = "store"))]
+use windows::Win32::System::Threading::{OpenMutexW, SYNCHRONIZATION_SYNCHRONIZE};
 use windows::Win32::UI::Shell::{ILCreateFromPathW, ILFree, SHOpenFolderAndSelectItems, ShellExecuteW};
 use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, SW_SHOWNORMAL};
 use windows_core::{w, HSTRING, PCWSTR};
@@ -16,6 +18,7 @@ impl JobMarker {
         Self(unsafe { CreateMutexW(None, false, JOB_MARKER).ok() })
     }
     /// True when any Zipdori process is working.
+    #[cfg(not(feature = "store"))]
     pub fn exists() -> bool {
         unsafe {
             match OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, false, JOB_MARKER) {

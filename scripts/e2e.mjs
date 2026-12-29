@@ -85,6 +85,7 @@ class App {
     return this.eval(`(() => { const i = document.querySelector(${JSON.stringify(selector)}); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
   }
   async mouse(selector, clicks = 1) {
+    await this.until(`!!document.querySelector(${JSON.stringify(selector)})`, selector);
     const p = await this.eval(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.x + 40, y: r.y + r.height / 2 }; })()`);
     for (let n = 1; n <= clicks; n++)
       for (const type of ["mousePressed", "mouseReleased"]) await this.send("Input.dispatchMouseEvent", { type, ...p, button: "left", clickCount: n });

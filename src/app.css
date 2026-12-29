@@ -1,0 +1,16 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbf6ec, #1f1a17);
+  --text: light-dark(#3d2c22, #f3e9dc);
+  --muted: light-dark(#7d6a5c, #b3a294);
+  --track: light-dark(#ecdfca, #3a302a);
+  --accent: #e8843c;
+  font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  user-select: none;
+}

@@ -1,0 +1,19 @@
+[package]
+name = "zipdori"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[features]
+# Prints startup timings and exits after the first painted frame.
+bench = ["windows/Win32_System_Threading", "windows/Win32_System_SystemInformation"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+sevenzip = { path = "../crates/sevenzip" }
+tauri = { version = "2", features = [] }
+windows = { version = "0.61", features = ["Win32_Foundation"] }

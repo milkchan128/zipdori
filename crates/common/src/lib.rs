@@ -17,9 +17,11 @@ pub fn is_archive(path: &Path) -> bool {
     ARCHIVE_EXTENSIONS.contains(&ext.as_str())
 }
 
+/// Korean display language or Korean region: many people in Korea run Windows in English.
 pub fn is_korean() -> bool {
+    use windows::Win32::Globalization::{GetUserDefaultLangID, GetUserDefaultUILanguage};
     const LANG_KOREAN: u16 = 0x12;
-    unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() & 0x3FF == LANG_KOREAN }
+    unsafe { [GetUserDefaultUILanguage(), GetUserDefaultLangID()].iter().any(|l| l & 0x3FF == LANG_KOREAN) }
 }
 
 /// Base name for a new archive: the item itself, or the parent folder for several items.

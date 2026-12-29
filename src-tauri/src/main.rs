@@ -99,8 +99,9 @@ fn finishes_quietly(job: &Job) -> bool {
 
 fn run(view: View, job: Option<Arc<Job>>, store: Store) -> tauri::Result<()> {
     let (width, height, resizable) = match view {
-        View::Job => (460.0, 232.0, false),
-        View::Compress { .. } => (480.0, 560.0, false),
+        // Room for a password or conflict question, plus a short queue.
+        View::Job => (460.0, if job.as_ref().is_some_and(|j| j.len() > 1) { 400.0 } else { 280.0 }, false),
+        View::Compress { .. } => (480.0, 540.0, false),
         _ => (820.0, 580.0, true),
     };
     #[cfg(not(feature = "store"))]
@@ -144,7 +145,7 @@ fn run(view: View, job: Option<Arc<Job>>, store: Store) -> tauri::Result<()> {
             bench::mark("setup");
             // Matches --bg, so nothing flashes before the page loads.
             let background = if sys::uses_dark_theme() { Color(0x1E, 0x19, 0x15, 255) } else { Color(0xFB, 0xF6, 0xEC, 255) };
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title(if is_korean() { "집도리" } else { "Zipdori" })
                 .inner_size(width, height)
                 .min_inner_size(if resizable { 560.0 } else { width }, if resizable { 420.0 } else { 180.0 })
@@ -152,8 +153,14 @@ fn run(view: View, job: Option<Arc<Job>>, store: Store) -> tauri::Result<()> {
                 .maximizable(resizable)
                 .decorations(false)
                 .center()
-                .background_color(background)
-                .build()?;
+                .background_color(background);
+            // Lets scripts/e2e.mjs drive the window. Never part of a release build.
+            #[cfg(debug_assertions)]
+            let window = match std::env::var("ZIPDORI_DEBUG_PORT") {
+                Ok(port) => window.additional_browser_args(&format!("--remote-debugging-port={port}")),
+                Err(_) => window,
+            };
+            window.build()?;
             #[cfg(feature = "bench")]
             bench::mark("window");
             #[cfg(not(feature = "store"))]

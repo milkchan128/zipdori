@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tauri::{AppHandle, Manager, State, WebviewWindow};
-use zipdori_common::{archive_stem, is_archive, ARCHIVE_EXTENSIONS};
+use zipdori_common::{archive_stem, is_archive, is_korean, ARCHIVE_EXTENSIONS};
 
 type Reply<T> = Result<T, Failure>;
 
@@ -58,6 +58,7 @@ pub struct Startup {
     view: View,
     settings: Settings,
     is_store: bool,
+    is_korean: bool,
     version: &'static str,
 }
 
@@ -67,6 +68,7 @@ pub fn startup(state: State<AppState>, store: State<Store>) -> Startup {
         view: state.view.clone(),
         settings: store.get(),
         is_store: cfg!(feature = "store"),
+        is_korean: is_korean(),
         version: env!("CARGO_PKG_VERSION"),
     }
 }
@@ -127,7 +129,7 @@ pub struct Opened {
     name: String,
     files: usize,
     size: u64,
-    is_zip: bool,
+    legacy_names: bool,
     code_page: Option<u32>,
 }
 
@@ -146,7 +148,7 @@ pub async fn open_archive(
             name: path.file_name().unwrap_or_default().to_string_lossy().into_owned(),
             files: tree.file_count(),
             size: tree.total_size(),
-            is_zip: archive.is_zip(),
+            legacy_names: archive.has_legacy_names(),
             code_page: archive.code_page(),
             path: path.clone(),
         };

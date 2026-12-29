@@ -3,6 +3,7 @@ use crate::error::Failure;
 use serde::{Deserialize, Serialize};
 use sevenzip::{path as safe, *};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -104,6 +105,7 @@ struct Question {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
+    id: u32,
     kind: Kind,
     percent: f64,
     current: String,
@@ -114,12 +116,13 @@ pub struct Status {
 }
 
 pub struct Job {
+    id: u32,
     kind: Kind,
     progress: Mutex<Arc<Progress>>,
     items: Mutex<Vec<Item>>,
     question: Mutex<Question>,
     answered: Condvar,
-    cancelled: std::sync::atomic::AtomicBool,
+    cancelled: AtomicBool,
     finished: Mutex<bool>,
     done: Condvar,
 }
@@ -130,7 +133,9 @@ impl Job {
             Some(Task::Compress { .. }) => Kind::Compress,
             _ => Kind::Extract,
         };
+        static NEXT_ID: AtomicU32 = AtomicU32::new(1);
         let job = Arc::new(Self {
+            id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             kind,
             progress: Mutex::default(),
             items: Mutex::new(
@@ -383,7 +388,7 @@ impl Job {
     }
 
     pub fn cancel(&self) {
-        self.cancelled.store(true, std::sync::atomic::Ordering::SeqCst);
+        self.cancelled.store(true, Ordering::SeqCst);
         self.progress.lock().unwrap().cancel();
         // Taking the lock first means a worker about to wait cannot miss this.
         drop(self.question.lock().unwrap());
@@ -391,11 +396,15 @@ impl Job {
     }
 
     fn is_cancelled(&self) -> bool {
-        self.cancelled.load(std::sync::atomic::Ordering::SeqCst)
+        self.cancelled.load(Ordering::SeqCst)
     }
 
     pub fn is_finished(&self) -> bool {
         *self.finished.lock().unwrap()
+    }
+
+    pub fn len(&self) -> usize {
+        self.items.lock().unwrap().len()
     }
 
     pub fn is_asking(&self) -> bool {
@@ -424,6 +433,7 @@ impl Job {
         let done = items.iter().filter(ended).count() as f64;
         let running = if finished || done as usize == items.len() { 0.0 } else { progress.fraction() };
         Status {
+            id: self.id,
             kind: self.kind,
             percent: (done + running) / items.len().max(1) as f64 * 100.0,
             current: progress.current(),

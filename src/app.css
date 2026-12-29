@@ -1,16 +1,116 @@
+@font-face {
+  font-family: "Pretendard Variable";
+  font-weight: 45 920;
+  font-display: swap;
+  src: url("pretendard/dist/web/variable/woff2/PretendardVariable.woff2") format("woff2-variations");
+}
+
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fbf6ec, #1f1a17);
-  --text: light-dark(#3d2c22, #f3e9dc);
-  --muted: light-dark(#7d6a5c, #b3a294);
-  --track: light-dark(#ecdfca, #3a302a);
-  --accent: #e8843c;
-  font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+  /* Paper and timber by day; lamplight through the windows at night. */
+  --bg: light-dark(#fbf6ec, #1e1915);
+  --surface: light-dark(#fffdf8, #29221d);
+  --hover: light-dark(#f4ead8, #332a24);
+  --line: light-dark(#e6d9c2, #40352d);
+  --text: light-dark(#3b2a20, #f4eadc);
+  --muted: light-dark(#78634f, #b8a593);
+  --roof: light-dark(#e0702a, #d9692a);
+  --accent: light-dark(#bc500d, #f29450);
+  --accent-hover: light-dark(#a24308, #ffa768);
+  --on-accent: light-dark(#fffdf8, #2b1709);
+  --select: light-dark(#fbe3cd, #4a3222);
+  --wall: light-dark(#ffe9bf, #4b3b30);
+  --timber: light-dark(#5a3d2b, #17110d);
+  --lamp: light-dark(#ffc24f, #ffcd6b);
+  --window-off: light-dark(#dccbb0, #2c231d);
+  --danger: light-dark(#b3261e, #ff9b8c);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow: 0 12px 32px light-dark(rgb(74 45 20 / 0.18), rgb(0 0 0 / 0.5));
+
+  font: 400 14px/1.5 "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
 }
+
 * { box-sizing: border-box; }
+html, body, #app { height: 100%; }
 body {
   margin: 0;
+  overflow: hidden;
   background: var(--bg);
   color: var(--text);
   user-select: none;
+  cursor: default;
+}
+h1, h2, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 550;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, scale 0.15s var(--ease);
+}
+.btn:hover:not(:disabled) { background: var(--hover); }
+.btn:active:not(:disabled) { scale: 0.97; }
+.btn:disabled { opacity: 0.5; }
+.btn.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.quiet:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+
+.field {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  user-select: text;
+  transition: border-color 0.15s;
+}
+.field:focus { border-color: var(--accent); outline: 1px solid var(--accent); }
+.field::placeholder { color: var(--muted); }
+
+select.field { width: auto; padding-right: 8px; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.muted { color: var(--muted); }
+
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background: var(--line) content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+
+dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  transition: opacity 0.18s, translate 0.18s var(--ease);
+}
+dialog::backdrop { background: rgb(30 18 8 / 0.35); transition: opacity 0.18s; }
+@starting-style {
+  dialog[open] { opacity: 0; translate: 0 8px; }
+  dialog[open]::backdrop { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

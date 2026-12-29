@@ -163,6 +163,7 @@ pub struct Archive {
     password: Option<String>,
     code_page: Option<u32>,
     is_zip: bool,
+    legacy_names: bool,
     _backing: Vec<Backing>,
 }
 
@@ -202,6 +203,7 @@ impl Engine {
                 password: options.password.clone(),
                 code_page: options.code_page,
                 is_zip: handler.name == "zip",
+                legacy_names: options.code_page.is_some(),
                 _backing: Vec::new(),
             };
             if archive.is_zip && options.code_page.is_none() {
@@ -289,6 +291,7 @@ impl Engine {
         if bytes.is_empty() {
             return Ok(());
         }
+        archive.legacy_names = true;
         let Some(cp) = encoding::detect(&bytes) else { return Ok(()) };
         if let Some(raw) = self.try_open(handler, source, options, Some(cp))? {
             archive.entries = Arc::new(read_entries(&raw, name)?);
@@ -391,8 +394,9 @@ impl Archive {
         &self.entries
     }
 
-    pub fn is_zip(&self) -> bool {
-        self.is_zip
+    /// True for ZIP names whose code page had to be guessed or forced.
+    pub fn has_legacy_names(&self) -> bool {
+        self.legacy_names
     }
 
     /// Code page used for ZIP names, when one was detected or forced.

@@ -43,10 +43,40 @@ fn sanitize_name(name: &str) -> String {
     s
 }
 
+/// Splits "a.tar.gz" into ("a", ".tar.gz") and "b.txt" into ("b", ".txt").
+pub fn split_name(path: &Path) -> (String, String) {
+    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let stem = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+    let cut = match stem.to_ascii_lowercase().strip_suffix(".tar") {
+        Some(base) if !base.is_empty() => base.len(),
+        _ => stem.len(),
+    };
+    (name[..cut].to_owned(), name[cut..].to_owned())
+}
+
+/// Creates a folder that did not exist before: "a" becomes "a (2)" when taken.
+pub fn create_unique_dir(path: &Path) -> io::Result<PathBuf> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let mut candidate = path.to_path_buf();
+    let mut n = 2;
+    loop {
+        match std::fs::create_dir(&candidate) {
+            Ok(()) => return Ok(candidate),
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+                candidate = path.with_file_name(format!("{name} ({n})"));
+                n += 1;
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
 /// Creates a file without ever overwriting: "a.txt" becomes "a (2).txt" when taken.
 pub fn create_unique(path: &Path) -> io::Result<(File, PathBuf)> {
-    let stem = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
-    let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
+    let (stem, ext) = split_name(path);
     let mut candidate = path.to_path_buf();
     let mut n = 2;
     loop {
@@ -82,6 +112,14 @@ mod tests {
             assert!(p.components().all(|c| matches!(c, std::path::Component::Normal(_))), "{odd} -> {p:?}");
             assert!(!p.to_string_lossy().contains(':'));
         }
+    }
+
+    #[test]
+    fn splits_double_extensions() {
+        let split = |n: &str| split_name(Path::new(n));
+        assert_eq!(split("C:\\x\\한글.tar.gz"), ("한글".into(), ".tar.gz".into()));
+        assert_eq!(split("a.b.zip"), ("a.b".into(), ".zip".into()));
+        assert_eq!(split(".tar"), (".tar".into(), "".into()));
     }
 
     #[test]

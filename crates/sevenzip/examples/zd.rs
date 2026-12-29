@@ -8,7 +8,7 @@ fn main() {
     let start = Instant::now();
     let e = Engine::load(&dll).unwrap();
     if a[0] == "x" {
-        let r = e.open(Path::new(&a[1]), None).unwrap().extract(Path::new(&a[2]), None, Arc::default()).unwrap();
+        let r = e.open(Path::new(&a[1]), &OpenOptions::default()).unwrap().extract(Path::new(&a[2]), &ExtractOptions::default(), Arc::default()).unwrap();
         println!("{} files, {} errors, {} ms", r.files, r.errors.len(), start.elapsed().as_millis());
     } else {
         let format = if a[1].ends_with(".7z") { Format::SevenZip } else { Format::Zip };

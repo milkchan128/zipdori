@@ -12,6 +12,7 @@ pub const E_FAIL: HRESULT = HRESULT(0x80004005u32 as i32);
 pub const E_INVALIDARG: HRESULT = HRESULT(0x80070057u32 as i32);
 
 pub const kpidPath: u32 = 3;
+pub const kpidName: u32 = 4;
 pub const kpidIsDir: u32 = 6;
 pub const kpidSize: u32 = 7;
 pub const kpidPackSize: u32 = 8;
@@ -151,6 +152,17 @@ pub unsafe trait IArchiveExtractCallback: IProgress {
     pub fn GetStream(&self, index: u32, stream: *mut *mut c_void, ask_mode: i32) -> HRESULT;
     pub fn PrepareOperation(&self, ask_mode: i32) -> HRESULT;
     pub fn SetOperationResult(&self, result: i32) -> HRESULT;
+}
+
+#[interface("23170F69-40C1-278A-0000-000600300000")]
+pub unsafe trait IArchiveOpenVolumeCallback: IUnknown {
+    pub fn GetProperty(&self, prop: u32, value: *mut PropVariant) -> HRESULT;
+    pub fn GetStream(&self, name: *const u16, stream: *mut *mut c_void) -> HRESULT;
+}
+
+#[interface("23170F69-40C1-278A-0000-000600400000")]
+pub unsafe trait IInArchiveGetStream: IUnknown {
+    pub fn GetStream(&self, index: u32, stream: *mut *mut c_void) -> HRESULT;
 }
 
 #[interface("23170F69-40C1-278A-0000-000600800000")]

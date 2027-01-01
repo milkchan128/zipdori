@@ -33,7 +33,8 @@ class App {
     app.process = spawn(exe, args, { env, stdio: "ignore" });
     running.add(app.process);
     app.exited = new Promise((r) => app.process.once("exit", () => (running.delete(app.process), r())));
-    for (let i = 0; i < 150 && !app.ws; i++) {
+    const began = Date.now();
+    while (!app.ws && Date.now() - began < 30000) {
       await sleep(100);
       const pages = await fetch(`http://127.0.0.1:${app.port}/json`).then((r) => r.json()).catch(() => []);
       const page = pages.find((p) => p.type === "page" && p.url.includes("tauri"));
@@ -53,6 +54,9 @@ class App {
     app.ws.onclose = () => open.delete(app) && app.pending.forEach((f) => f({ result: {} }));
     await app.send("Runtime.enable");
     await app.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+    // The first start of WebView2 is slow on CI machines.
+    await app.until(`document.querySelector(".page")?.childElementCount > 0`, "first screen", 30000);
+    console.log(`first screen after ${Date.now() - began} ms: ${args[0] ?? "home"}`);
     return app;
   }
   send(method, params = {}) {
@@ -68,9 +72,9 @@ class App {
     if (result?.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description);
     return result?.result?.value;
   }
-  async until(expression, what = expression) {
+  async until(expression, what = expression, ms = 15000) {
     let error;
-    for (let i = 0; i < 150; i++) {
+    for (const end = Date.now() + ms; Date.now() < end; ) {
       // The page or an element may not exist yet, so an exception also means "not ready".
       try {
         if (await this.eval(expression)) return;
@@ -271,14 +275,17 @@ const tests = {
 
 const only = process.env.ONLY;
 const names = Object.keys(tests).filter((n) => !only || n.includes(only));
-// Independent windows, so they can run side by side.
 const limit = (n) =>
-  sleep(40000).then(async () => {
+  sleep(90000).then(async () => {
     const texts = await Promise.all([...open].map((a) => a.eval("document.body.innerText").catch(() => "")));
     throw new Error(`${n} took too long. Open windows:\n${texts.join("\n---\n")}`);
   });
-const results = await Promise.allSettled(names.map((n) => Promise.race([tests[n](), limit(n)])));
-results.forEach((r, i) => console.log(r.status === "fulfilled" ? "ok  " : "FAIL", names[i], r.reason?.stack ?? "", r.reason?.cause ?? ""));
+const runAll = (list) => Promise.allSettled(list.map((n) => Promise.race([tests[n](), limit(n)])));
+// Independent windows, so they can run side by side. The big compress job runs alone, because it takes every CPU core.
+const heavy = names.filter((n) => n.startsWith("progress"));
+const order = [...names.filter((n) => !heavy.includes(n)), ...heavy];
+const results = [...(await runAll(order.slice(0, order.length - heavy.length))), ...(await runAll(heavy))];
+results.forEach((r, i) => console.log(r.status === "fulfilled" ? "ok  " : "FAIL", order[i], r.reason?.stack ?? "", r.reason?.cause ?? ""));
 running.forEach((p) => p.kill());
 await sleep(1000);
 try {

@@ -69,11 +69,18 @@ class App {
     return result?.result?.value;
   }
   async until(expression, what = expression) {
+    let error;
     for (let i = 0; i < 150; i++) {
-      if (await this.eval(expression)) return;
+      // The page or an element may not exist yet, so an exception also means "not ready".
+      try {
+        if (await this.eval(expression)) return;
+        error = undefined;
+      } catch (e) {
+        error = e;
+      }
       await sleep(50);
     }
-    throw new Error(`timeout: ${what}\n${await this.eval("document.body.innerText")}`);
+    throw new Error(`timeout: ${what}\n${await this.eval("document.body?.innerText")}`, { cause: error });
   }
   text(s) {
     return this.until(`document.body.innerText.includes(${JSON.stringify(s)})`, s);
@@ -271,7 +278,7 @@ const limit = (n) =>
     throw new Error(`${n} took too long. Open windows:\n${texts.join("\n---\n")}`);
   });
 const results = await Promise.allSettled(names.map((n) => Promise.race([tests[n](), limit(n)])));
-results.forEach((r, i) => console.log(r.status === "fulfilled" ? "ok  " : "FAIL", names[i], r.reason?.stack ?? ""));
+results.forEach((r, i) => console.log(r.status === "fulfilled" ? "ok  " : "FAIL", names[i], r.reason?.stack ?? "", r.reason?.cause ?? ""));
 running.forEach((p) => p.kill());
 await sleep(1000);
 try {
